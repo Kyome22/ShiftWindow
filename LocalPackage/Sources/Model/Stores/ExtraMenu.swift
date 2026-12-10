@@ -99,8 +99,9 @@ import Observation
         case .checkForUpdatesButtonTapped:
             updateService.checkForUpdates()
 
-        case .settingsButtonTapped:
+        case let .settingsButtonTapped(openSettings):
             nsAppClient.activate(true)
+            openSettings()
 
         case .aboutButtonTapped:
             nsAppClient.activate(true)
@@ -117,7 +118,7 @@ import Observation
         case shiftPatternButtonTapped(ShiftType)
         case hideDesktopIconsToggleSwitched(Bool)
         case checkForUpdatesButtonTapped
-        case settingsButtonTapped
+        case settingsButtonTapped(OpenSettingsActionWrapper)
         case aboutButtonTapped
         case quitButtonTapped
     }
