@@ -52,7 +52,7 @@ import SpiceKey
 
     public func reduce(_ action: Action) async {
         switch action {
-        case let .task(screenName):
+        case let .viewAppeared(screenName):
             logService.notice(.screenView(name: screenName))
             if let shiftPatterns = appStateClient.withLock(\.shiftPatterns.latestValue) {
                 self.shiftPatterns = shiftPatterns
@@ -65,11 +65,11 @@ import SpiceKey
                 }
             }
 
-        case .onDisappear:
+        case .viewDisappeared:
             task?.cancel()
             task = nil
 
-        case let .onUpdateShortcut(shiftPattern, keyCombination):
+        case let .shortcutChanged(shiftPattern, keyCombination):
             let id = shiftPattern.shiftType.id
             if let keyCombination {
                 shortcutService.updateShortcut(id: id, keyCombo: keyCombination)
@@ -84,9 +84,9 @@ import SpiceKey
     }
 
     public enum Action: Sendable {
-        case task(String)
-        case onDisappear
-        case onUpdateShortcut(ShiftPattern, KeyCombination?)
+        case viewAppeared(String)
+        case viewDisappeared
+        case shortcutChanged(ShiftPattern, KeyCombination?)
         case showShortcutPanelToggleSwitched(Bool)
     }
 }

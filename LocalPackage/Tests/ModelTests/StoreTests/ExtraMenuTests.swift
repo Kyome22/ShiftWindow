@@ -7,24 +7,24 @@ import Testing
 
 struct ExtraMenuTests {
     @MainActor @Test
-    func send_hideDesktopIconsButtonTapped_変更の要求_成功した_変更される() async {
+    func send_hideDesktopIconsToggleSwitched_変更の要求_成功した_変更される() async {
         let sut = ExtraMenu(.testDependencies(
             executeClient: testDependency(of: ExecuteClient.self) {
                 $0.toggleIconsVisible = { _ in }
             }
         ))
-        await sut.send(.hideDesktopIconsButtonTapped(true))
+        await sut.send(.hideDesktopIconsToggleSwitched(true))
         #expect(sut.hideIcons)
     }
 
     @MainActor @Test
-    func send_hideDesktopIconsButtonTapped_変更の要求_失敗した_変更されない() async {
+    func send_hideDesktopIconsToggleSwitched_変更の要求_失敗した_変更されない() async {
         let sut = ExtraMenu(.testDependencies(
             executeClient: testDependency(of: ExecuteClient.self) {
                 $0.toggleIconsVisible = { _ in throw CocoaError(.fileNoSuchFile) }
             }
         ))
-        await sut.send(.hideDesktopIconsButtonTapped(true))
+        await sut.send(.hideDesktopIconsToggleSwitched(true))
         #expect(sut.hideIcons == false)
     }
 

@@ -60,7 +60,7 @@ import Observation
 
     public func reduce(_ action: Action) async {
         switch action {
-        case let .task(screenName):
+        case let .viewAppeared(screenName):
             logService.notice(.screenView(name: screenName))
             if let shiftPatterns = appStateClient.withLock(\.shiftPatterns.latestValue) {
                 self.shiftPatterns = shiftPatterns
@@ -86,7 +86,7 @@ import Observation
         case let .shiftPatternButtonTapped(shiftType):
             await shiftService.shiftWindow(shiftType: shiftType)
 
-        case let .hideDesktopIconsButtonTapped(isOn):
+        case let .hideDesktopIconsToggleSwitched(isOn):
             do {
                 try executeClient.toggleIconsVisible(isOn)
                 hideIcons = isOn
@@ -118,9 +118,9 @@ import Observation
     }
 
     public enum Action: Sendable {
-        case task(String)
+        case viewAppeared(String)
         case shiftPatternButtonTapped(ShiftType)
-        case hideDesktopIconsButtonTapped(Bool)
+        case hideDesktopIconsToggleSwitched(Bool)
         case checkForUpdatesButtonTapped
         case settingsButtonTapped
         case aboutButtonTapped
