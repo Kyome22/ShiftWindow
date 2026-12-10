@@ -8,7 +8,7 @@ import Testing
 
 struct GeneralSettingsTests {
     @MainActor @Test
-    func send_launchAtLoginToggleSwitched_有効の要求_成功した_有効に変更される() async {
+    func send_launchAtLoginToggleSwitched_registration_succeeds_enables_launch_at_login() async {
         let currentStatus = AllocatedUnfairLock(initialState: SMAppService.Status.notRegistered)
         let sut = GeneralSettings(.testDependencies(
             smAppServiceClient: testDependency(of: SMAppServiceClient.self) {
@@ -21,7 +21,7 @@ struct GeneralSettingsTests {
     }
 
     @MainActor @Test
-    func send_launchAtLoginToggleSwitched_有効の要求_失敗した_無効に戻される() async {
+    func send_launchAtLoginToggleSwitched_registration_fails_keeps_launch_at_login_disabled() async {
         let sut = GeneralSettings(.testDependencies(
             smAppServiceClient: testDependency(of: SMAppServiceClient.self) {
                 $0.status = { .notRegistered }
@@ -33,7 +33,7 @@ struct GeneralSettingsTests {
     }
 
     @MainActor @Test
-    func send_checkForUpdatesToggleSwitched_無効の要求_成功した_無効に変更される() async {
+    func send_checkForUpdatesToggleSwitched_disables_automatic_update_checks() async {
         let currentStatus = AllocatedUnfairLock(initialState: false)
         let sut = GeneralSettings(.testDependencies(
             spuUpdaterClient: testDependency(of: SPUUpdaterClient.self) {
@@ -50,7 +50,7 @@ struct GeneralSettingsTests {
     }
 
     @MainActor @Test
-    func send_openSystemSettingsButtonTapped() async {
+    func send_openSystemSettingsButtonTapped_opens_accessibility_settings() async {
         let calledURLs = AllocatedUnfairLock(initialState: [URL]())
         let sut = GeneralSettings(.testDependencies(
             nsWorkspaceClient: testDependency(of: NSWorkspaceClient.self) {

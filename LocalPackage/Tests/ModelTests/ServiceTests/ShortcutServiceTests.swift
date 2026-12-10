@@ -7,7 +7,7 @@ import Testing
 
 struct ShortcutServiceTests {
     @Test
-    func initializeShortcuts() {
+    func initializeShortcuts_registers_saved_shortcuts() {
         let appState = AllocatedUnfairLock<AppState>(initialState: .init())
         let count = AllocatedUnfairLock(initialState: 0)
         let sut = ShortcutService(.testDependencies(
@@ -29,7 +29,7 @@ struct ShortcutServiceTests {
     }
 
     @Test
-    func updateShortcut_IDに一致するShiftPatternがある_ショートカットが設定される() {
+    func updateShortcut_matching_pattern_exists_sets_shortcut() {
         let appState = AllocatedUnfairLock<AppState>(initialState: .init())
         appState.withLock {
             $0.shiftPatterns.send([
@@ -46,7 +46,7 @@ struct ShortcutServiceTests {
     }
 
     @Test
-    func updateShortcut_IDに一致するShiftPatternがない_ショートカットが登録されない() {
+    func updateShortcut_no_matching_pattern_does_not_register_shortcut() {
         let appState = AllocatedUnfairLock<AppState>(initialState: .init())
         appState.withLock { $0.shiftPatterns.send([ShiftPattern(shiftType: .topHalf)]) }
         let registerCount = AllocatedUnfairLock(initialState: 0)
@@ -61,7 +61,7 @@ struct ShortcutServiceTests {
     }
 
     @Test
-    func removeShortcut_IDに一致するShiftPatternがある_ショートカットが削除される() {
+    func removeShortcut_matching_pattern_exists_removes_shortcut() {
         var shiftPattern = ShiftPattern(shiftType: .topHalf)
         shiftPattern.spiceKeyData = .init(ShiftType.topHalf.id, .init(.a, .cmd))
         let appState = AllocatedUnfairLock<AppState>(initialState: .init())
