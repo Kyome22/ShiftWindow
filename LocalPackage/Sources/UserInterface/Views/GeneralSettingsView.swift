@@ -27,43 +27,44 @@ struct GeneralSettingsView: View {
 
     var body: some View {
         Form {
-            LabeledContent {
+            Section {
                 Toggle(isOn: Binding<Bool>(
                     get: { store.launchAtLogin },
                     asyncSet: { await store.send(.launchAtLoginToggleSwitched($0)) }
                 )) {
                     Text("AutomaticallyLaunchAtLogin", bundle: .module)
                 }
-            } label: {
+            } header: {
                 Text("launch", bundle: .module)
             }
-            LabeledContent {
+            Section {
                 Toggle(isOn: Binding<Bool>(
                     get: { store.checkForUpdates },
                     asyncSet: { await store.send(.checkForUpdatesToggleSwitched($0)) }
                 )) {
                     Text("AutomaticallyCheckForUpdates", bundle: .module)
                 }
-            } label: {
+            } header: {
                 Text("update", bundle: .module)
             }
-            Divider()
-            LabeledContent {
+            Section {
                 Text("permissionExplain", bundle: .module)
-                    .frame(width: 300, alignment: .leading)
-            } label: {
+                    .foregroundStyle(.secondary)
+                HStack {
+                    Spacer()
+                    Button {
+                        Task {
+                            await store.send(.openSystemSettingsButtonTapped)
+                        }
+                    } label: {
+                        Text("openSystemSettings", bundle: .module)
+                    }
+                }
+            } header: {
                 Text("permission", bundle: .module)
             }
-            Button {
-                Task {
-                    await store.send(.openSystemSettingsButtonTapped)
-                }
-            } label: {
-                Text("openSystemSettings", bundle: .module)
-                    .frame(maxWidth: .infinity)
-            }
         }
-        .fixedSize()
+        .formStyle(.grouped)
         .task {
             await store.send(.viewAppeared(String(describing: Self.self)))
         }

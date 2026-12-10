@@ -65,22 +65,6 @@
         }
       }
     },
-    "enable" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enable"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "有効"
-          }
-        }
-      }
-    },
     "general" : {
       "localizations" : {
         "en" : {
@@ -118,13 +102,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Launch:"
+            "value" : "Launch"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "起動:"
+            "value" : "起動"
           }
         }
       }
@@ -150,13 +134,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permission:"
+            "value" : "Permission"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アクセス権限:"
+            "value" : "アクセス権限"
           }
         }
       }
@@ -166,13 +150,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ShiftWindow requires permission to control parts of your computer via the so called Accessibility API.\n\nTo use this app, the permission must be granted in System Settings -> Privacy & Security -> Accessibility."
+            "value" : "ShiftWindow requires permission to control parts of your computer via the so called Accessibility API. To use this app, the permission must be granted in System Settings -> Privacy & Security -> Accessibility."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ShiftWindowは、コンピュータを制御する目的でアクセシビリティAPIを使用するため許可を必要とします。\n\nこのアプリを使用するには、システム設定 -> プライバシーとセキュリティ -> アクセシビリティにて権限を付与する必要があります。"
+            "value" : "ShiftWindowは、コンピュータを制御する目的でアクセシビリティAPIを使用するため許可を必要とします。このアプリを使用するには、システム設定 -> プライバシーとセキュリティ -> アクセシビリティにて権限を付与する必要があります。"
           }
         }
       }
@@ -390,13 +374,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Show Shortcut Panel:"
+            "value" : "Show Shortcut Panel"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ショートカットのパネルを表示:"
+            "value" : "ショートカットのパネルを表示"
           }
         }
       }
@@ -406,13 +390,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Update:"
+            "value" : "Update"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アップデート:"
+            "value" : "アップデート"
           }
         }
       }
