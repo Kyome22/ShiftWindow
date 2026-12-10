@@ -58,9 +58,12 @@ actor ShiftService {
     }
 
     func getValidFrame() async -> CGRect? {
-        guard let screen = nsScreenClient.mainScreen() else { return nil }
-        let bounds = cgDirectDisplayClient.bounds(screen.displayID)
-        let visibleFrame = screen.visibleFrame
+        guard let screen = nsScreenClient.mainScreen(),
+              let displayID = nsScreenClient.deviceDescription(screen)[NSDeviceDescriptionKey(.screenNumber)] as? CGDirectDisplayID else {
+            return nil
+        }
+        let bounds = cgDirectDisplayClient.bounds(displayID)
+        let visibleFrame = nsScreenClient.visibleFrame(screen)
         let menuBarHeight = await MainActor.run { [nsAppClient] in
             nsAppClient.mainMenu()?.menuBarHeight
         } ?? .zero
