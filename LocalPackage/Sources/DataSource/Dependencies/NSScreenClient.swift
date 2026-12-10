@@ -22,12 +22,18 @@ import AppKit
 
 public struct NSScreenClient: DependencyClient {
     public var mainScreen: @Sendable () -> NSScreen?
+    public var deviceDescription: @Sendable (NSScreen) -> [NSDeviceDescriptionKey: Any]
+    public var visibleFrame: @Sendable (NSScreen) -> NSRect
 
     public static let liveValue = Self(
-        mainScreen: { NSScreen.main }
+        mainScreen: { NSScreen.main },
+        deviceDescription: { $0.deviceDescription },
+        visibleFrame: { $0.visibleFrame }
     )
 
     public static let testValue = Self(
-        mainScreen: { nil }
+        mainScreen: { nil },
+        deviceDescription: { _ in [:] },
+        visibleFrame: { _ in .zero }
     )
 }

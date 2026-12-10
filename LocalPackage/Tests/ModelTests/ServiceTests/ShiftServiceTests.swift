@@ -14,6 +14,17 @@ struct ShiftServiceTests {
     }
 
     @Test
+    func getValidFrame_MainScreenのDisplayIDが取得不能_nilが返される() async {
+        let sut = ShiftService(.testDependencies(
+            nsScreenClient: testDependency(of: NSScreenClient.self) {
+                $0.mainScreen = { NSScreen() }
+            }
+        ))
+        let actual = await sut.getValidFrame()
+        #expect(actual == nil)
+    }
+
+    @Test
     func getValidFrame_MainScreenが取得可能_Dockが下部に存在_有効領域が返される() async {
         let sut = ShiftService(.testDependencies(
             cgDirectDisplayClient: testDependency(of: CGDirectDisplayClient.self) {
@@ -23,7 +34,9 @@ struct ShiftServiceTests {
                 $0.mainMenu = { NSMenuMock() }
             },
             nsScreenClient: testDependency(of: NSScreenClient.self) {
-                $0.mainScreen = { NSScreenMock(x: 0, y: 0, width: 100, height: 95) }
+                $0.mainScreen = { NSScreen() }
+                $0.deviceDescription = { _ in [NSDeviceDescriptionKey(.screenNumber): CGDirectDisplayID(1)] }
+                $0.visibleFrame = { _ in NSRect(x: 0, y: 0, width: 100, height: 95) }
             }
         ))
         let actual = await sut.getValidFrame()
@@ -40,7 +53,9 @@ struct ShiftServiceTests {
                 $0.mainMenu = { NSMenuMock() }
             },
             nsScreenClient: testDependency(of: NSScreenClient.self) {
-                $0.mainScreen = { NSScreenMock(x: 0, y: 0, width: 95, height: 95) }
+                $0.mainScreen = { NSScreen() }
+                $0.deviceDescription = { _ in [NSDeviceDescriptionKey(.screenNumber): CGDirectDisplayID(1)] }
+                $0.visibleFrame = { _ in NSRect(x: 0, y: 0, width: 95, height: 95) }
             }
         ))
         let actual = await sut.getValidFrame()
@@ -57,7 +72,9 @@ struct ShiftServiceTests {
                 $0.mainMenu = { NSMenuMock() }
             },
             nsScreenClient: testDependency(of: NSScreenClient.self) {
-                $0.mainScreen = { NSScreenMock(x: 5, y: 0, width: 95, height: 95) }
+                $0.mainScreen = { NSScreen() }
+                $0.deviceDescription = { _ in [NSDeviceDescriptionKey(.screenNumber): CGDirectDisplayID(1)] }
+                $0.visibleFrame = { _ in NSRect(x: 5, y: 0, width: 95, height: 95) }
             }
         ))
         let actual = await sut.getValidFrame()
@@ -99,17 +116,6 @@ struct ShiftServiceTests {
 struct MakeNewFrameProperty {
     var input: ShiftType
     var expect: CGRect
-}
-
-fileprivate class NSScreenMock: NSScreen {
-    let _visibleFrame: NSRect
-
-    init(x: CGFloat, y: CGFloat, width: CGFloat, height: CGFloat) {
-        _visibleFrame = NSRect(x: x, y: y, width: width, height: height)
-        super.init()
-    }
-
-    override var visibleFrame: NSRect { _visibleFrame }
 }
 
 fileprivate class NSMenuMock: NSMenu {
