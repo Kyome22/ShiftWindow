@@ -67,8 +67,3 @@ struct ShortcutSettingsView: View {
 }
 
 extension ShortcutSettings: ObservableObject {}
-
-#Preview {
-    ShortcutSettingsView(store: .init(.testDependencies(), shiftPatterns: ShiftType.allCases.map(ShiftPattern.init)))
-        .frame(width: 450)
-}

@@ -33,7 +33,3 @@ struct ShortcutView: View {
             .fixedSize()
     }
 }
-
-#Preview {
-    ShortcutView(keyEquivalent: "⌘→")
-}

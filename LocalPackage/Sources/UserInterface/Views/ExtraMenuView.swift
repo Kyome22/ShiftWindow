@@ -100,7 +100,3 @@ struct ExtraMenuView: View {
 }
 
 extension ExtraMenu: ObservableObject {}
-
-#Preview {
-    ExtraMenuView(store: .init(.testDependencies()))
-}
