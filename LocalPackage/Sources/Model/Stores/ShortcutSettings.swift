@@ -54,15 +54,20 @@ import SpiceKey
         switch action {
         case let .task(screenName):
             logService.notice(.screenView(name: screenName))
+            if let shiftPatterns = appStateClient.withLock(\.shiftPatterns.latestValue) {
+                self.shiftPatterns = shiftPatterns
+            }
+            task?.cancel()
             task = Task { [weak self, appStateClient] in
-                let values = appStateClient.withLock(\.shiftPatternsSubject.values)
-                for await value in values {
+                let stream = appStateClient.withLock(\.shiftPatterns.stream)
+                for await value in stream {
                     self?.shiftPatterns = value
                 }
             }
 
         case .onDisappear:
             task?.cancel()
+            task = nil
 
         case let .onUpdateShortcut(shiftPattern, keyCombination):
             let id = shiftPattern.shiftType.id

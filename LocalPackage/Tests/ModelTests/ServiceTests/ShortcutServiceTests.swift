@@ -1,5 +1,5 @@
+import AllocatedUnfairLock
 import Foundation
-import os
 import Testing
 
 @testable import DataSource
@@ -8,8 +8,8 @@ import Testing
 struct ShortcutServiceTests {
     @Test
     func initializeShortcuts() {
-        let appState = OSAllocatedUnfairLock<AppState>(initialState: .init())
-        let count = OSAllocatedUnfairLock(initialState: 0)
+        let appState = AllocatedUnfairLock<AppState>(initialState: .init())
+        let count = AllocatedUnfairLock(initialState: 0)
         let sut = ShortcutService(.testDependencies(
             appStateClient: .testDependency(appState),
             spiceKeyClient: testDependency(of: SpiceKeyClient.self) {
@@ -30,15 +30,14 @@ struct ShortcutServiceTests {
 
     @Test
     func getIndex_正しくIndexが取得される() async {
-        let appState = OSAllocatedUnfairLock(initialState: {
-            let state = AppState()
-            state.shiftPatternsSubject.send([
+        let appState = AllocatedUnfairLock<AppState>(initialState: .init())
+        appState.withLock {
+            $0.shiftPatterns.send([
                 ShiftPattern(shiftType: .topHalf),
                 ShiftPattern(shiftType: .bottomHalf),
                 ShiftPattern(shiftType: .leftHalf),
             ])
-            return state
-        }())
+        }
         let sut = ShortcutService(.testDependencies(
             appStateClient: .testDependency(appState)
         ))

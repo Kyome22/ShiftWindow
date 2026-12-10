@@ -18,14 +18,12 @@
  limitations under the License.
 */
 
-import Combine
-
 public struct AppState: Sendable {
-    public var hasAlreadyBootstrap = false
-    public let shiftPatternsSubject = CurrentValueSubject<[ShiftPattern], Never>([])
-    public let shiftTypeSubject = PassthroughSubject<ShiftType, Never>()
-}
+    public var hasAlreadyBootstrap: Bool
+    public var shiftPatterns = AsyncStreamBundle<[ShiftPattern]>()
+    public var shiftTypes = AsyncStreamBundle<ShiftType>()
 
-extension CurrentValueSubject: @retroactive @unchecked Sendable where Failure == Never, Output : Sendable {}
-extension PassthroughSubject: @retroactive @unchecked Sendable where Failure == Never, Output : Sendable {}
-extension AsyncPublisher: @retroactive @unchecked Sendable {}
+    init(hasAlreadyBootstrap: Bool = false) {
+        self.hasAlreadyBootstrap = hasAlreadyBootstrap
+    }
+}

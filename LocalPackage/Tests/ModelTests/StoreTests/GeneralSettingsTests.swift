@@ -1,5 +1,5 @@
+import AllocatedUnfairLock
 import Foundation
-import os
 import ServiceManagement
 import Testing
 
@@ -9,7 +9,7 @@ import Testing
 struct GeneralSettingsTests {
     @MainActor @Test
     func send_launchAtLoginToggleSwitched_有効の要求_成功した_有効に変更される() async {
-        let currentStatus = OSAllocatedUnfairLock(initialState: SMAppService.Status.notRegistered)
+        let currentStatus = AllocatedUnfairLock(initialState: SMAppService.Status.notRegistered)
         let sut = GeneralSettings(.testDependencies(
             smAppServiceClient: testDependency(of: SMAppServiceClient.self) {
                 $0.status = { currentStatus.withLock(\.self) }
@@ -34,7 +34,7 @@ struct GeneralSettingsTests {
 
     @MainActor @Test
     func send_checkForUpdatesToggleSwitched_無効の要求_成功した_無効に変更される() async {
-        let currentStatus = OSAllocatedUnfairLock(initialState: false)
+        let currentStatus = AllocatedUnfairLock(initialState: false)
         let sut = GeneralSettings(.testDependencies(
             spuUpdaterClient: testDependency(of: SPUUpdaterClient.self) {
                 $0.automaticallyChecksForUpdates = {
@@ -51,7 +51,7 @@ struct GeneralSettingsTests {
 
     @MainActor @Test
     func send_openSystemSettingsButtonTapped() async {
-        let calledURLs = OSAllocatedUnfairLock(initialState: [URL]())
+        let calledURLs = AllocatedUnfairLock(initialState: [URL]())
         let sut = GeneralSettings(.testDependencies(
             nsWorkspaceClient: testDependency(of: NSWorkspaceClient.self) {
                 $0.open = { url in

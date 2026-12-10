@@ -1,6 +1,6 @@
+import AllocatedUnfairLock
 import DataSource
 import Foundation
-import os
 import Testing
 
 @testable import Model
@@ -30,7 +30,7 @@ struct ExtraMenuTests {
 
     @MainActor @Test
     func send_checkForUpdatesButtonTapped() async {
-        let count = OSAllocatedUnfairLock(initialState: 0)
+        let count = AllocatedUnfairLock(initialState: 0)
         let sut = ExtraMenu(.testDependencies(
             spuUpdaterClient: testDependency(of: SPUUpdaterClient.self) {
                 $0.checkForUpdates = { count.withLock { $0 += 1 } }
@@ -42,7 +42,7 @@ struct ExtraMenuTests {
 
     @MainActor @Test
     func send_settingsButtonTapped() async {
-        let count = OSAllocatedUnfairLock(initialState: 0)
+        let count = AllocatedUnfairLock(initialState: 0)
         let sut = ExtraMenu(.testDependencies(
             nsAppClient: testDependency(of: NSAppClient.self) {
                 $0.activate = { _ in count.withLock { $0 += 1 } }
@@ -54,7 +54,7 @@ struct ExtraMenuTests {
 
     @MainActor @Test
     func send_aboutButtonTapped() async {
-        let callStack = OSAllocatedUnfairLock(initialState: [String]())
+        let callStack = AllocatedUnfairLock(initialState: [String]())
         let sut = ExtraMenu(.testDependencies(
             nsAppClient: testDependency(of: NSAppClient.self) {
                 $0.activate = { _ in callStack.withLock { $0.append("activate") } }
@@ -69,7 +69,7 @@ struct ExtraMenuTests {
 
     @MainActor @Test
     func send_quitButtonTapped() async {
-        let count = OSAllocatedUnfairLock(initialState: 0)
+        let count = AllocatedUnfairLock(initialState: 0)
         let sut = ExtraMenu(.testDependencies(
             nsAppClient: testDependency(of: NSAppClient.self) {
                 $0.terminate = { _ in count.withLock { $0 += 1 } }

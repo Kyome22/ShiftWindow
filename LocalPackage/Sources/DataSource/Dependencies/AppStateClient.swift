@@ -18,36 +18,43 @@
  limitations under the License.
 */
 
-import os
+import AllocatedUnfairLock
 
 public struct AppStateClient: DependencyClient {
-    var getAppState: @Sendable () -> AppState
-    var setAppState: @Sendable (AppState) -> Void
+    private let lock: AllocatedUnfairLock<AppState>
 
-    public func withLock<R: Sendable>(_ body: @Sendable (inout AppState) throws -> R) rethrows -> R {
-        var state = getAppState()
-        let result = try body(&state)
-        setAppState(state)
-        return result
+    private init(lock: AllocatedUnfairLock<AppState>) {
+        self.lock = lock
     }
 
-    public static let liveValue: Self = {
-        let state = OSAllocatedUnfairLock<AppState>(initialState: .init())
-        return Self(
-            getAppState: { state.withLock(\.self) },
-            setAppState: { value in state.withLock { $0 = value } }
-        )
-    }()
+    public func withLock<R: Sendable>(_ body: @Sendable (inout AppState) throws -> R) rethrows -> R {
+        try lock.withLock(body)
+    }
 
-    public static let testValue = Self(
-        getAppState: { .init() },
-        setAppState: { _ in }
-    )
+    public func send<T: Sendable>(
+        _ keyPath: any WritableKeyPath<AppState, AsyncStreamBundle<T>> & Sendable,
+        _ value: T
+    ) {
+        lock.withLock { $0[keyPath: keyPath].send(value) }
+    }
 
-    public static func testDependency(_ appState: OSAllocatedUnfairLock<AppState>) -> Self {
-        Self(
-            getAppState: { appState.withLock(\.self) },
-            setAppState: { value in appState.withLock { $0 = value } }
-        )
+    public func send<T: Sendable>(
+        _ keyPath: any WritableKeyPath<AppState, AsyncStreamBundle<T>> & Sendable,
+        default defaultValue: @autoclosure @Sendable () -> T,
+        _ transform: @Sendable (inout T) -> Void
+    ) {
+        lock.withLock { appState in
+            var value = appState[keyPath: keyPath].latestValue ?? defaultValue()
+            transform(&value)
+            appState[keyPath: keyPath].send(value)
+        }
+    }
+
+    public static let liveValue = Self(lock: .init(initialState: .init()))
+
+    public static let testValue = Self(lock: .init(initialState: .init()))
+
+    public static func testDependency(_ appState: AllocatedUnfairLock<AppState>) -> Self {
+        Self(lock: appState)
     }
 }

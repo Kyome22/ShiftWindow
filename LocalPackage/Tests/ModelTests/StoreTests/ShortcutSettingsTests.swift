@@ -1,5 +1,5 @@
+import AllocatedUnfairLock
 import Foundation
-import os
 import Testing
 
 @testable import DataSource
@@ -8,15 +8,12 @@ import Testing
 struct ShortcutSettingsTests {
     @MainActor @Test
     func send_onUpdateShortcut_ショートカットが入力された_ショートカットが設定される() async {
-        let appState = OSAllocatedUnfairLock(initialState: {
-            var shiftPattern = ShiftPattern(shiftType: .topHalf)
-            shiftPattern.spiceKeyData = .init(ShiftType.topHalf.id, .init(.a, .cmd))
-            let state = AppState()
-            state.shiftPatternsSubject.send([shiftPattern])
-            return state
-        }())
-        let registerCount = OSAllocatedUnfairLock(initialState: 0)
-        let setDataCount = OSAllocatedUnfairLock(initialState: 0)
+        var shiftPattern = ShiftPattern(shiftType: .topHalf)
+        shiftPattern.spiceKeyData = .init(ShiftType.topHalf.id, .init(.a, .cmd))
+        let appState = AllocatedUnfairLock<AppState>(initialState: .init())
+        appState.withLock { [shiftPattern] in $0.shiftPatterns.send([shiftPattern]) }
+        let registerCount = AllocatedUnfairLock(initialState: 0)
+        let setDataCount = AllocatedUnfairLock(initialState: 0)
         let sut = ShortcutSettings(.testDependencies(
             appStateClient: .testDependency(appState),
             spiceKeyClient: testDependency(of: SpiceKeyClient.self) {
@@ -42,14 +39,11 @@ struct ShortcutSettingsTests {
 
     @MainActor @Test
     func send_onUpdateShortcut_ショートカット削除ボタンが押された_ショートカットが削除される() async {
-        let appState = OSAllocatedUnfairLock(initialState: {
-            var shiftPattern = ShiftPattern(shiftType: .topHalf)
-            shiftPattern.spiceKeyData = .init(ShiftType.topHalf.id, .init(.a, .cmd))
-            let state = AppState()
-            state.shiftPatternsSubject.send([shiftPattern])
-            return state
-        }())
-        let setDataCount = OSAllocatedUnfairLock(initialState: 0)
+        var shiftPattern = ShiftPattern(shiftType: .topHalf)
+        shiftPattern.spiceKeyData = .init(ShiftType.topHalf.id, .init(.a, .cmd))
+        let appState = AllocatedUnfairLock<AppState>(initialState: .init())
+        appState.withLock { [shiftPattern] in $0.shiftPatterns.send([shiftPattern]) }
+        let setDataCount = AllocatedUnfairLock(initialState: 0)
         let sut = ShortcutSettings(.testDependencies(
             appStateClient: .testDependency(appState),
             userDefaultsClient: testDependency(of: UserDefaultsClient.self) {
