@@ -21,16 +21,14 @@
 import Model
 import UserInterface
 import SwiftUI
-import WindowSceneKit
 
 @main
 struct ShiftWindowApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @WindowState(.shortcutPanel) private var isPresented = false
 
     var body: some Scene {
         MenuBarScene()
         SettingsWindowScene()
-        ShortcutPanelScene(isPresented: $isPresented)
+        ShortcutPanelScene()
     }
 }

@@ -1,6 +1,15 @@
 {
-  "originHash" : "a759ab73112d5782a5032e478f81d4b84f2b3c9d43bba87fc2c705434bfb2072",
+  "originHash" : "3ece720fa1e060af039ec136789a524f1a4514e2b5105b3a232569894aca54cd",
   "pins" : [
+    {
+      "identity" : "scenemessenger",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/Kyome22/SceneMessenger.git",
+      "state" : {
+        "revision" : "189119ff85c2c3d93346a1af038b5c6e7cffd1ee",
+        "version" : "4.0.0"
+      }
+    },
     {
       "identity" : "sparkle",
       "kind" : "remoteSourceControl",
@@ -26,15 +35,6 @@
       "state" : {
         "revision" : "c7413d967b97aae67c46452bf7645bdb7b200e8e",
         "version" : "1.17.2"
-      }
-    },
-    {
-      "identity" : "windowscenekit",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/Kyome22/WindowSceneKit.git",
-      "state" : {
-        "revision" : "99110865e96e5559d3ef78c31a9874488f3ce720",
-        "version" : "3.1.0"
       }
     }
   ],

@@ -1,8 +1,8 @@
 /*
- WindowSceneMessengerClient.swift
+ SceneKey+Extension.swift
  DataSource
 
- Created by Takuto Nakamura on 2025/01/07.
+ Created by Takuto Nakamura on 2026/12/11.
  Copyright 2022 Takuto Nakamura (Kyome22)
 
  Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,16 +18,8 @@
  limitations under the License.
 */
 
-import WindowSceneKit
+import SceneMessenger
 
-public struct WindowSceneMessengerClient: DependencyClient {
-    public var request: @Sendable (WindowAction, String, [String: any Sendable]) -> Void
-
-    public static let liveValue = Self(
-        request: { WindowSceneMessenger.request(windowAction: $0, windowKey: $1, supplements: $2) }
-    )
-
-    public static let testValue = Self(
-        request: { _, _, _ in }
-    )
+extension SceneItemKey where Item == ShortcutPanelItem {
+    public static var shortcutPanel: Self { .init("shortcutPanel") }
 }

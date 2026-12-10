@@ -18,20 +18,19 @@
  limitations under the License.
 */
 
+import DataSource
+import SceneMessenger
 import SwiftUI
-import WindowSceneKit
 
 public struct ShortcutPanelScene: Scene {
-    @Binding var isPresented: Bool
+    @SceneState(.shortcutPanel) private var item: ShortcutPanelItem?
 
-    public init(isPresented: Binding<Bool>) {
-        _isPresented = isPresented
-    }
+    public init() {}
 
     public var body: some Scene {
-        WindowScene(isPresented: $isPresented) { supplements in
+        WindowScene(item: $item) { item in
             ShortcutPanel {
-                ShortcutView(keyEquivalent: supplements[.keyEquivalent] as? String)
+                ShortcutView(keyEquivalent: item.keyEquivalent)
             }
         }
     }
