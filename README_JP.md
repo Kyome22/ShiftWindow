@@ -23,7 +23,7 @@
 
 ## Installation
 
-ShiftWindow は macOS 14.0 以降で動作します。
+ShiftWindow は macOS 15.0 以降で動作します。
 
 1. `Installer.dmg`を[releases](https://github.com/Kyome22/ShiftWindow/releases)ページからダウンロードします。
 2. `Installer.dmg`をダブルクリックします。

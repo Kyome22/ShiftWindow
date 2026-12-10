@@ -25,7 +25,7 @@ You can also register your favorite keyboard-shortcuts for the command.
 
 ## Installation
 
-ShiftWindow works on macOS 14.0 or later.
+ShiftWindow works on macOS 15.0 or later.
 
 1. Download `Installer.dmg` from [releases](https://github.com/Kyome22/ShiftWindow/releases) page.
 2. Double-click on the `Installer.dmg`.
