@@ -24,6 +24,7 @@ import SpiceKey
 import SwiftUI
 
 struct ExtraMenuView: View {
+    @Environment(\.openSettings) private var openSettings
     @StateObject var store: ExtraMenu
 
     var body: some View {
@@ -54,12 +55,13 @@ struct ExtraMenuView: View {
                 Text("hideDesktopIcons", bundle: .module)
             }
             Divider()
-            SettingsLink {
+            Button {
+                Task {
+                    await store.send(.settingsButtonTapped(.init { openSettings() }))
+                }
+            } label: {
                 Text("settings", bundle: .module)
             }
-            .buttonStyle(.preAction {
-                await store.send(.settingsButtonTapped)
-            })
             Divider()
             Button {
                 Task {

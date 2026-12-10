@@ -41,15 +41,23 @@ struct ExtraMenuTests {
     }
 
     @MainActor @Test
-    func send_settingsButtonTapped_activates_app() async {
-        let count = AllocatedUnfairLock(initialState: 0)
+    func send_settingsButtonTapped_activates_app_and_opens_settings() async {
+        let callStack = AllocatedUnfairLock<[String]>(initialState: [])
         let sut = ExtraMenu(.testDependencies(
             nsAppClient: testDependency(of: NSAppClient.self) {
-                $0.activate = { _ in count.withLock { $0 += 1 } }
+                $0.activate = { value in
+                    callStack.withLock { $0.append("activate: \(value)") }
+                }
             }
         ))
-        await sut.send(.settingsButtonTapped)
-        #expect(count.withLock(\.self) == 1)
+        let openSettings = OpenSettingsActionWrapper {
+            callStack.withLock { $0.append("openSettings") }
+        }
+        await sut.send(.settingsButtonTapped(openSettings))
+        #expect(callStack.withLock(\.self) == [
+            "activate: true",
+            "openSettings",
+        ])
     }
 
     @MainActor @Test
