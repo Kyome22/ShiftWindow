@@ -6,14 +6,14 @@ import Testing
 
 struct ShiftServiceTests {
     @Test
-    func getValidFrame_MainScreenが取得不能_nilが返される() async {
+    func getValidFrame_main_screen_unavailable_returns_nil() async {
         let sut = ShiftService(.testDependencies())
         let actual = await sut.getValidFrame()
         #expect(actual == nil)
     }
 
     @Test
-    func getValidFrame_MainScreenのDisplayIDが取得不能_nilが返される() async {
+    func getValidFrame_display_id_unavailable_returns_nil() async {
         let sut = ShiftService(.testDependencies(
             nsScreenClient: testDependency(of: NSScreenClient.self) {
                 $0.mainScreen = { NSScreen() }
@@ -24,7 +24,7 @@ struct ShiftServiceTests {
     }
 
     @Test
-    func getValidFrame_MainScreenが取得可能_Dockが下部に存在_有効領域が返される() async {
+    func getValidFrame_dock_at_bottom_returns_valid_frame() async {
         let sut = ShiftService(.testDependencies(
             cgDirectDisplayClient: testDependency(of: CGDirectDisplayClient.self) {
                 $0.bounds = { _ in CGRect(x: 0, y: 0, width: 100, height: 100) }
@@ -43,7 +43,7 @@ struct ShiftServiceTests {
     }
 
     @Test
-    func getValidFrame_MainScreenが取得可能_Dockが右側に存在_有効領域が返される() async {
+    func getValidFrame_dock_at_right_returns_valid_frame() async {
         let sut = ShiftService(.testDependencies(
             cgDirectDisplayClient: testDependency(of: CGDirectDisplayClient.self) {
                 $0.bounds = { _ in CGRect(x: 0, y: 0, width: 100, height: 100) }
@@ -62,7 +62,7 @@ struct ShiftServiceTests {
     }
 
     @Test
-    func getValidFrame_MainScreenが取得可能_Dockが左側に存在_有効領域が返される() async {
+    func getValidFrame_dock_at_left_returns_valid_frame() async {
         let sut = ShiftService(.testDependencies(
             cgDirectDisplayClient: testDependency(of: CGDirectDisplayClient.self) {
                 $0.bounds = { _ in CGRect(x: 0, y: 0, width: 100, height: 100) }
@@ -81,14 +81,14 @@ struct ShiftServiceTests {
     }
 
     @Test
-    func makeNewFrame_幅が負_nilが返される() async {
+    func makeNewFrame_negative_width_returns_nil() async {
         let sut = ShiftService(.testDependencies())
         let actual = await sut.makeNewFrame(shiftType: .maximize, validFrame: CGRect(x: 0, y: 0, width: -1, height: 0))
         #expect(actual == nil)
     }
 
     @Test
-    func makeNewFrame_高さが負_nilが返される() async {
+    func makeNewFrame_negative_height_returns_nil() async {
         let sut = ShiftService(.testDependencies())
         let actual = await sut.makeNewFrame(shiftType: .maximize, validFrame: CGRect(x: 0, y: 0, width: 0, height: -1))
         #expect(actual == nil)
@@ -105,7 +105,7 @@ struct ShiftServiceTests {
         .init(input: .rightTwoThirds, expect: CGRect(x: 33, y: 0, width: 67, height: 100)),
         .init(input: .rightThird, expect: CGRect(x: 66, y: 0, width: 34, height: 100)),
     ] as [MakeNewFrameProperty])
-    func makeNewFrame_幅と高さが正_補正した領域が返される(_ property: MakeNewFrameProperty) async {
+    func makeNewFrame_positive_size_returns_adjusted_frame(_ property: MakeNewFrameProperty) async {
         let sut = ShiftService(.testDependencies())
         let actual = await sut.makeNewFrame(shiftType: property.input, validFrame: CGRect(x: 0, y: 0, width: 100, height: 100))
         #expect(actual == property.expect)

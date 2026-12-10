@@ -7,7 +7,7 @@ import Testing
 
 struct ShortcutSettingsTests {
     @MainActor @Test
-    func send_viewAppeared_保持されているShiftPatternが反映される() async {
+    func send_viewAppeared_reflects_stored_shift_patterns() async {
         let appState = AllocatedUnfairLock<AppState>(initialState: .init())
         appState.withLock { $0.shiftPatterns.send([ShiftPattern(shiftType: .topHalf)]) }
         let sut = ShortcutSettings(
@@ -20,7 +20,7 @@ struct ShortcutSettingsTests {
     }
 
     @MainActor @Test
-    func send_viewAppeared_ShiftPatternが更新された_更新後のShiftPatternが反映される() async {
+    func send_viewAppeared_shift_patterns_updated_reflects_updated_shift_patterns() async {
         let appState = AllocatedUnfairLock<AppState>(initialState: .init())
         let sut = ShortcutSettings(
             .testDependencies(appStateClient: .testDependency(appState)),
@@ -34,7 +34,7 @@ struct ShortcutSettingsTests {
     }
 
     @MainActor @Test
-    func send_shortcutChanged_ショートカットが入力された_ショートカットが設定される() async {
+    func send_shortcutChanged_key_combination_entered_registers_and_saves_shortcut() async {
         var shiftPattern = ShiftPattern(shiftType: .topHalf)
         shiftPattern.spiceKeyData = .init(ShiftType.topHalf.id, .init(.a, .cmd))
         let appState = AllocatedUnfairLock<AppState>(initialState: .init())
@@ -65,7 +65,7 @@ struct ShortcutSettingsTests {
     }
 
     @MainActor @Test
-    func send_shortcutChanged_ショートカット削除ボタンが押された_ショートカットが削除される() async {
+    func send_shortcutChanged_key_combination_cleared_saves_removed_shortcut() async {
         var shiftPattern = ShiftPattern(shiftType: .topHalf)
         shiftPattern.spiceKeyData = .init(ShiftType.topHalf.id, .init(.a, .cmd))
         let appState = AllocatedUnfairLock<AppState>(initialState: .init())

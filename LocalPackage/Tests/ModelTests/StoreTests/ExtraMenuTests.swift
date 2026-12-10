@@ -7,7 +7,7 @@ import Testing
 
 struct ExtraMenuTests {
     @MainActor @Test
-    func send_hideDesktopIconsToggleSwitched_変更の要求_成功した_変更される() async {
+    func send_hideDesktopIconsToggleSwitched_toggle_succeeds_hides_icons() async {
         let sut = ExtraMenu(.testDependencies(
             executeClient: testDependency(of: ExecuteClient.self) {
                 $0.toggleIconsVisible = { _ in }
@@ -18,7 +18,7 @@ struct ExtraMenuTests {
     }
 
     @MainActor @Test
-    func send_hideDesktopIconsToggleSwitched_変更の要求_失敗した_変更されない() async {
+    func send_hideDesktopIconsToggleSwitched_toggle_fails_keeps_icons_visible() async {
         let sut = ExtraMenu(.testDependencies(
             executeClient: testDependency(of: ExecuteClient.self) {
                 $0.toggleIconsVisible = { _ in throw CocoaError(.fileNoSuchFile) }
@@ -29,7 +29,7 @@ struct ExtraMenuTests {
     }
 
     @MainActor @Test
-    func send_checkForUpdatesButtonTapped() async {
+    func send_checkForUpdatesButtonTapped_checks_for_updates() async {
         let count = AllocatedUnfairLock(initialState: 0)
         let sut = ExtraMenu(.testDependencies(
             spuUpdaterClient: testDependency(of: SPUUpdaterClient.self) {
@@ -41,7 +41,7 @@ struct ExtraMenuTests {
     }
 
     @MainActor @Test
-    func send_settingsButtonTapped() async {
+    func send_settingsButtonTapped_activates_app() async {
         let count = AllocatedUnfairLock(initialState: 0)
         let sut = ExtraMenu(.testDependencies(
             nsAppClient: testDependency(of: NSAppClient.self) {
@@ -53,7 +53,7 @@ struct ExtraMenuTests {
     }
 
     @MainActor @Test
-    func send_aboutButtonTapped() async {
+    func send_aboutButtonTapped_activates_app_and_shows_about_panel() async {
         let callStack = AllocatedUnfairLock(initialState: [String]())
         let sut = ExtraMenu(.testDependencies(
             nsAppClient: testDependency(of: NSAppClient.self) {
@@ -68,7 +68,7 @@ struct ExtraMenuTests {
     }
 
     @MainActor @Test
-    func send_quitButtonTapped() async {
+    func send_quitButtonTapped_terminates_app() async {
         let count = AllocatedUnfairLock(initialState: 0)
         let sut = ExtraMenu(.testDependencies(
             nsAppClient: testDependency(of: NSAppClient.self) {

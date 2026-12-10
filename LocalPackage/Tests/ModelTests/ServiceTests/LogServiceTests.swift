@@ -6,7 +6,7 @@ import Testing
 
 struct LogServiceTests {
     @Test
-    func bootstrapは一度しか実行されない() {
+    func bootstrap_called_twice_bootstraps_logging_once() {
         let appState = AllocatedUnfairLock<AppState>(initialState: .init())
         let count = AllocatedUnfairLock(initialState: 0)
         let sut = LogService(.testDependencies(
