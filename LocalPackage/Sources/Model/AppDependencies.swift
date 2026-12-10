@@ -30,11 +30,11 @@ public struct AppDependencies: Sendable {
     public var nsAppClient = NSAppClient.liveValue
     public var nsScreenClient = NSScreenClient.liveValue
     public var nsWorkspaceClient = NSWorkspaceClient.liveValue
+    public var sceneMessengerClient = SceneMessengerClient.liveValue
     public var smAppServiceClient = SMAppServiceClient.liveValue
     public var spiceKeyClient = SpiceKeyClient.liveValue
     public var spuUpdaterClient = SPUUpdaterClient.liveValue
     public var userDefaultsClient = UserDefaultsClient.liveValue
-    public var windowSceneMessengerClient = WindowSceneMessengerClient.liveValue
 
     static let shared = AppDependencies()
 }
@@ -53,11 +53,11 @@ extension AppDependencies {
         nsAppClient: NSAppClient = .testValue,
         nsScreenClient: NSScreenClient = .testValue,
         nsWorkspaceClient: NSWorkspaceClient = .testValue,
+        sceneMessengerClient: SceneMessengerClient = .testValue,
         smAppServiceClient: SMAppServiceClient = .testValue,
         spiceKeyClient: SpiceKeyClient = .testValue,
         spuUpdaterClient: SPUUpdaterClient = .testValue,
-        userDefaultsClient: UserDefaultsClient = .testValue,
-        windowSceneMessengerClient: WindowSceneMessengerClient = .testValue
+        userDefaultsClient: UserDefaultsClient = .testValue
     ) -> AppDependencies {
         AppDependencies(
             appStateClient: appStateClient,
@@ -68,11 +68,11 @@ extension AppDependencies {
             nsAppClient: nsAppClient,
             nsScreenClient: nsScreenClient,
             nsWorkspaceClient: nsWorkspaceClient,
+            sceneMessengerClient: sceneMessengerClient,
             smAppServiceClient: smAppServiceClient,
             spiceKeyClient: spiceKeyClient,
             spuUpdaterClient: spuUpdaterClient,
-            userDefaultsClient: userDefaultsClient,
-            windowSceneMessengerClient: windowSceneMessengerClient
+            userDefaultsClient: userDefaultsClient
         )
     }
 }

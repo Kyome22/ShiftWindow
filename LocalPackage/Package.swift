@@ -10,7 +10,7 @@ let package = Package(
     name: "LocalPackage",
     defaultLocalization: "en",
     platforms: [
-        .macOS(.v14),
+        .macOS(.v15),
     ],
     products: [
         .library(
@@ -29,7 +29,7 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/apple/swift-log.git", exact: "1.17.2"),
         .package(url: "https://github.com/Kyome22/SpiceKey.git", exact: "6.0.1"),
-        .package(url: "https://github.com/Kyome22/WindowSceneKit.git", exact: "1.1.0"),
+        .package(url: "https://github.com/Kyome22/SceneMessenger.git", exact: "4.0.0"),
         .package(url: "https://github.com/sparkle-project/Sparkle.git", exact: "2.10.1"),
     ],
     targets: [
@@ -39,7 +39,7 @@ let package = Package(
                 .product(name: "Logging", package: "swift-log"),
                 .product(name: "Sparkle", package: "Sparkle"),
                 .product(name: "SpiceKey", package: "SpiceKey"),
-                .product(name: "WindowSceneKit", package: "WindowSceneKit"),
+                .product(name: "SceneMessenger", package: "SceneMessenger"),
             ],
             swiftSettings: swiftSettings
         ),
@@ -58,7 +58,7 @@ let package = Package(
                 "DataSource",
                 "Model",
                 .product(name: "SpiceKey", package: "SpiceKey"),
-                .product(name: "WindowSceneKit", package: "WindowSceneKit"),
+                .product(name: "SceneMessenger", package: "SceneMessenger"),
             ],
             swiftSettings: swiftSettings
         ),

@@ -25,13 +25,13 @@ import SpiceKey
 struct ShortcutService {
     private let appStateClient: AppStateClient
     private let spiceKeyClient: SpiceKeyClient
-    private let windowSceneMessengerClient: WindowSceneMessengerClient
+    private let sceneMessengerClient: SceneMessengerClient
     private let userDefaultsRepository: UserDefaultsRepository
 
     init(_ appDependencies: AppDependencies) {
         self.appStateClient = appDependencies.appStateClient
         self.spiceKeyClient = appDependencies.spiceKeyClient
-        self.windowSceneMessengerClient = appDependencies.windowSceneMessengerClient
+        self.sceneMessengerClient = appDependencies.sceneMessengerClient
         userDefaultsRepository = .init(appDependencies.userDefaultsClient)
     }
 
@@ -42,15 +42,15 @@ struct ShortcutService {
         }
         shiftPatterns.forEach { shiftPattern in
             guard let keyCombo = shiftPattern.spiceKeyData?.keyCombination else { return }
-            let spiceKey = SpiceKey(keyCombo) { [appStateClient, userDefaultsRepository, windowSceneMessengerClient] in
+            let spiceKey = SpiceKey(keyCombo) { [appStateClient, userDefaultsRepository, sceneMessengerClient] in
                 if userDefaultsRepository.showShortcutPanel {
-                    windowSceneMessengerClient.request(.open, .shortcutPanel, [.keyEquivalent: keyCombo.string])
+                    sceneMessengerClient.openShortcutPanelItem(.shortcutPanel, ShortcutPanelItem(keyEquivalent: keyCombo.string))
                 }
                 appStateClient.withLock {
                     $0.shiftTypeSubject.send(shiftPattern.shiftType)
                 }
-            } keyUpHandler: { [windowSceneMessengerClient] in
-                windowSceneMessengerClient.request(.close, .shortcutPanel, [:])
+            } keyUpHandler: { [sceneMessengerClient] in
+                sceneMessengerClient.closeShortcutPanelItem(.shortcutPanel)
             }
             spiceKeyClient.register(spiceKey)
             shiftPattern.spiceKeyData?.spiceKey = spiceKey
@@ -64,15 +64,15 @@ struct ShortcutService {
     func updateShortcut(id: String, keyCombo: KeyCombination) {
         guard let index = getIndex(id: id) else { return }
         let shiftPattern = appStateClient.withLock { $0.shiftPatternsSubject.value[index] }
-        let spiceKey = SpiceKey(keyCombo) { [appStateClient, userDefaultsRepository, windowSceneMessengerClient] in
+        let spiceKey = SpiceKey(keyCombo) { [appStateClient, userDefaultsRepository, sceneMessengerClient] in
             if userDefaultsRepository.showShortcutPanel {
-                windowSceneMessengerClient.request(.open, .shortcutPanel, [.keyEquivalent: keyCombo.string])
+                sceneMessengerClient.openShortcutPanelItem(.shortcutPanel, ShortcutPanelItem(keyEquivalent: keyCombo.string))
             }
             appStateClient.withLock {
                 $0.shiftTypeSubject.send(shiftPattern.shiftType)
             }
-        } keyUpHandler: { [windowSceneMessengerClient] in
-            windowSceneMessengerClient.request(.close, .shortcutPanel, [:])
+        } keyUpHandler: { [sceneMessengerClient] in
+            sceneMessengerClient.closeShortcutPanelItem(.shortcutPanel)
         }
         spiceKeyClient.register(spiceKey)
         appStateClient.withLock {
