@@ -51,8 +51,6 @@ let package = Package(
             name: "Model",
             dependencies: [
                 "DataSource",
-                .product(name: "Logging", package: "swift-log"),
-                .product(name: "SpiceKey", package: "SpiceKey"),
             ],
             swiftSettings: swiftSettings
         ),
@@ -61,15 +59,12 @@ let package = Package(
             dependencies: [
                 "DataSource",
                 "Model",
-                .product(name: "SpiceKey", package: "SpiceKey"),
-                .product(name: "SceneMessenger", package: "SceneMessenger"),
             ],
             swiftSettings: swiftSettings
         ),
         .testTarget(
             name: "ModelTests",
             dependencies: [
-                "DataSource",
                 "Model",
             ],
             swiftSettings: swiftSettings

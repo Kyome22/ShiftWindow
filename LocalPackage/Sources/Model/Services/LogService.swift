@@ -18,8 +18,8 @@
  limitations under the License.
 */
 
-import Foundation
 import DataSource
+import Foundation
 import Logging
 
 struct LogService {
@@ -35,11 +35,11 @@ struct LogService {
         guard !appStateClient.withLock(\.hasAlreadyBootstrap) else {
             return
         }
-        #if DEBUG
+#if DEBUG
         loggingSystemClient.bootstrap { label in
             StreamLogHandler.standardOutput(label: label)
         }
-        #endif
+#endif
         appStateClient.withLock { $0.hasAlreadyBootstrap = true }
     }
 

@@ -18,8 +18,8 @@
  limitations under the License.
 */
 
-import Foundation
 import DataSource
+import Foundation
 import SpiceKey
 
 struct ShortcutService {

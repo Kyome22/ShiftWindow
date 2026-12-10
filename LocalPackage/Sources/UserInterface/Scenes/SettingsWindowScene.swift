@@ -21,7 +21,7 @@
 import SwiftUI
 
 public struct SettingsWindowScene: Scene {
-    public init () {}
+    public init() {}
 
     public var body: some Scene {
         Settings {

@@ -18,8 +18,8 @@
  limitations under the License.
 */
 
-import Foundation
 import DataSource
+import Foundation
 import Observation
 
 @MainActor @Observable public final class GeneralSettings: Composable {

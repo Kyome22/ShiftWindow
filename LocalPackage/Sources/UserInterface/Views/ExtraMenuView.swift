@@ -87,6 +87,13 @@ struct ExtraMenuView: View {
         .task {
             await store.send(.viewAppeared(String(describing: Self.self)))
         }
+        // This will not be called within the MenuBarExtra lifecycle,
+        // but I am including it here for the sake of formality.
+        .onDisappear {
+            Task {
+                await store.send(.viewDisappeared)
+            }
+        }
     }
 }
 
