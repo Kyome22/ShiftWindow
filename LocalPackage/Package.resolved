@@ -1,5 +1,5 @@
 {
-  "originHash" : "627bf0c94b1c6bedfc9743f918eef0c250d902d763d1c0be9922d58f75751263",
+  "originHash" : "7f8f7470a17a909838560ce38784bb82c5618f5fdfada9216f74ac53887cfce0",
   "pins" : [
     {
       "identity" : "sparkle",
@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-log.git",
       "state" : {
-        "revision" : "96a2f8a0fa41e9e09af4585e2724c4e825410b91",
-        "version" : "1.6.2"
+        "revision" : "c7413d967b97aae67c46452bf7645bdb7b200e8e",
+        "version" : "1.17.2"
       }
     },
     {
