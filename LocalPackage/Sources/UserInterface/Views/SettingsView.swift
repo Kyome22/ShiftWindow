@@ -22,12 +22,12 @@ import DataSource
 import Model
 import SwiftUI
 
-public struct SettingsView: View {
+struct SettingsView: View {
     @Environment(\.appDependencies) private var appDependencies
-    @State var settingsTab: SettingsTab = .general
+    @State private var settingsTab = SettingsTab.general
 
-    public var body: some View {
-        TabView(selection: $settingsTab) {
+    var body: some View {
+        TabView(selection: $settingsTab.animation()) {
             GeneralSettingsView(store: .init(appDependencies))
                 .tabItem {
                     Label {
@@ -47,13 +47,14 @@ public struct SettingsView: View {
                 }
                 .tag(SettingsTab.shortcuts)
         }
-        .padding(.horizontal, 40)
-        .padding(.vertical, 20)
+        .frame(width: 450)
+        .frame(maxHeight: 600)
+        .fixedSize()
         .accessibilityIdentifier("settings")
     }
 }
 
 #Preview {
-    SettingsView(settingsTab: .general)
+    SettingsView()
         .environment(\.appDependencies, .testDependencies())
 }

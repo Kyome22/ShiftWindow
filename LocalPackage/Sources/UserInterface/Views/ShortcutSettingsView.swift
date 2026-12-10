@@ -27,41 +27,34 @@ struct ShortcutSettingsView: View {
     @StateObject var store: ShortcutSettings
 
     var body: some View {
-        VStack(alignment: .leading) {
-            ForEach(store.shiftPatterns) { shiftPattern in
-                LabeledContent {
-                    HStack {
-                        Spacer()
+        Form {
+            Section {
+                ForEach(store.shiftPatterns) { shiftPattern in
+                    LabeledContent {
                         SpiceKeyField(keyCombination: Binding<KeyCombination?>(
                             get: { shiftPattern.keyCombination },
                             asyncSet: { await store.send(.shortcutChanged(shiftPattern, $0)) }
                         ))
                         .frame(width: 100)
+                    } label: {
+                        Label {
+                            Text(shiftPattern.label)
+                        } icon: {
+                            Image(shiftPattern.imageResource)
+                        }
                     }
-                } label: {
-                    Label {
-                        Text(shiftPattern.label)
-                    } icon: {
-                        Image(shiftPattern.imageResource)
-                    }
-                }
-                if shiftPattern.shiftType.needsDivider {
-                    Divider()
                 }
             }
-            Divider()
-            LabeledContent {
+            Section {
                 Toggle(isOn: Binding<Bool>(
                     get: { store.showShortcutPanel },
                     asyncSet: { await store.send(.showShortcutPanelToggleSwitched($0)) }
                 )) {
-                    Text("enable", bundle: .module)
+                    Text("showShortcutPanel", bundle: .module)
                 }
-            } label: {
-                Text("showShortcutPanel", bundle: .module)
             }
         }
-        .fixedSize()
+        .formStyle(.grouped)
         .task {
             await store.send(.viewAppeared(String(describing: Self.self)))
         }
@@ -76,5 +69,6 @@ struct ShortcutSettingsView: View {
 extension ShortcutSettings: ObservableObject {}
 
 #Preview {
-    ShortcutSettingsView(store: .init(.testDependencies()))
+    ShortcutSettingsView(store: .init(.testDependencies(), shiftPatterns: ShiftType.allCases.map(ShiftPattern.init)))
+        .frame(width: 450)
 }
