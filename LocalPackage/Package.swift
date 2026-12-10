@@ -30,7 +30,7 @@ let package = Package(
         .package(url: "https://github.com/apple/swift-log.git", exact: "1.6.2"),
         .package(url: "https://github.com/Kyome22/SpiceKey.git", exact: "6.0.1"),
         .package(url: "https://github.com/Kyome22/WindowSceneKit.git", exact: "1.1.0"),
-        .package(url: "https://github.com/sparkle-project/Sparkle.git", exact: "2.6.4"),
+        .package(url: "https://github.com/sparkle-project/Sparkle.git", exact: "2.10.1"),
     ],
     targets: [
         .target(
