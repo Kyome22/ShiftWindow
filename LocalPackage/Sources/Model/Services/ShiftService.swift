@@ -19,8 +19,8 @@
 */
 
 import AppKit
-import Foundation
 import DataSource
+import Foundation
 
 actor ShiftService {
     private let cgDirectDisplayClient: CGDirectDisplayClient

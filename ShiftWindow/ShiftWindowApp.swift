@@ -19,8 +19,8 @@
 */
 
 import Model
-import UserInterface
 import SwiftUI
+import UserInterface
 
 @main
 struct ShiftWindowApp: App {

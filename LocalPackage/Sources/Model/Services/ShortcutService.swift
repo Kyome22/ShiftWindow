@@ -18,8 +18,8 @@
  limitations under the License.
 */
 
-import Foundation
 import DataSource
+import Foundation
 import SpiceKey
 
 struct ShortcutService {
@@ -37,18 +37,14 @@ struct ShortcutService {
 
     func initializeShortcuts() {
         let shiftPatterns = userDefaultsRepository.shiftPatterns
-        appStateClient.withLock {
-            $0.shiftPatternsSubject.send(shiftPatterns)
-        }
+        appStateClient.send(\.shiftPatterns, shiftPatterns)
         shiftPatterns.forEach { shiftPattern in
             guard let keyCombo = shiftPattern.spiceKeyData?.keyCombination else { return }
             let spiceKey = SpiceKey(keyCombo) { [appStateClient, userDefaultsRepository, sceneMessengerClient] in
                 if userDefaultsRepository.showShortcutPanel {
                     sceneMessengerClient.openShortcutPanelItem(.shortcutPanel, ShortcutPanelItem(keyEquivalent: keyCombo.string))
                 }
-                appStateClient.withLock {
-                    $0.shiftTypeSubject.send(shiftPattern.shiftType)
-                }
+                appStateClient.send(\.shiftTypes, shiftPattern.shiftType)
             } keyUpHandler: { [sceneMessengerClient] in
                 sceneMessengerClient.closeShortcutPanelItem(.shortcutPanel)
             }
@@ -58,38 +54,40 @@ struct ShortcutService {
     }
 
     func getIndex(id: String) -> Int? {
-        appStateClient.withLock(\.shiftPatternsSubject.value).firstIndex(where: { $0.shiftType.id == id })
+        appStateClient.withLock(\.shiftPatterns.latestValue)?.firstIndex(where: { $0.shiftType.id == id })
     }
 
     func updateShortcut(id: String, keyCombo: KeyCombination) {
-        guard let index = getIndex(id: id) else { return }
-        let shiftPattern = appStateClient.withLock { $0.shiftPatternsSubject.value[index] }
+        guard let index = getIndex(id: id),
+              let shiftPattern = appStateClient.withLock({ $0.shiftPatterns.latestValue?[index] }) else {
+            return
+        }
         let spiceKey = SpiceKey(keyCombo) { [appStateClient, userDefaultsRepository, sceneMessengerClient] in
             if userDefaultsRepository.showShortcutPanel {
                 sceneMessengerClient.openShortcutPanelItem(.shortcutPanel, ShortcutPanelItem(keyEquivalent: keyCombo.string))
             }
-            appStateClient.withLock {
-                $0.shiftTypeSubject.send(shiftPattern.shiftType)
-            }
+            appStateClient.send(\.shiftTypes, shiftPattern.shiftType)
         } keyUpHandler: { [sceneMessengerClient] in
             sceneMessengerClient.closeShortcutPanelItem(.shortcutPanel)
         }
         spiceKeyClient.register(spiceKey)
-        appStateClient.withLock {
-            $0.shiftPatternsSubject.value[index].spiceKeyData = SpiceKeyData(id, keyCombo.key, keyCombo.modifierFlags, spiceKey)
+        appStateClient.send(\.shiftPatterns, default: []) {
+            $0[index].spiceKeyData = SpiceKeyData(id, keyCombo.key, keyCombo.modifierFlags, spiceKey)
         }
-        userDefaultsRepository.shiftPatterns = appStateClient.withLock(\.shiftPatternsSubject.value)
+        userDefaultsRepository.shiftPatterns = appStateClient.withLock(\.shiftPatterns.latestValue) ?? []
     }
 
     func removeShortcut(id: String) {
-        guard let index = getIndex(id: id) else { return }
-        let shiftPattern = appStateClient.withLock { $0.shiftPatternsSubject.value[index] }
+        guard let index = getIndex(id: id),
+              let shiftPattern = appStateClient.withLock({ $0.shiftPatterns.latestValue?[index] }) else {
+            return
+        }
         if let spiceKey = shiftPattern.spiceKeyData?.spiceKey {
             spiceKeyClient.unregister(spiceKey)
         }
-        appStateClient.withLock {
-            $0.shiftPatternsSubject.value[index].spiceKeyData = nil
+        appStateClient.send(\.shiftPatterns, default: []) {
+            $0[index].spiceKeyData = nil
         }
-        userDefaultsRepository.shiftPatterns = appStateClient.withLock(\.shiftPatternsSubject.value)
+        userDefaultsRepository.shiftPatterns = appStateClient.withLock(\.shiftPatterns.latestValue) ?? []
     }
 }

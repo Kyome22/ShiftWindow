@@ -22,7 +22,7 @@ import AppKit
 import DataSource
 
 public final class AppDelegate: NSObject, NSApplicationDelegate {
-    let appDependencies = AppDependencies.shared
+    private let appDependencies = AppDependencies.shared
 
     public func applicationDidFinishLaunching(_ notification: Notification) {
         let logService = LogService(appDependencies)
@@ -34,8 +34,8 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
 
         let shiftService = ShiftService(appDependencies)
         Task {
-            let values = appDependencies.appStateClient.withLock(\.shiftTypeSubject.values)
-            for await value in values {
+            let stream = appDependencies.appStateClient.withLock(\.shiftTypes.stream)
+            for await value in stream {
                 await shiftService.shiftWindow(shiftType: value)
             }
         }

@@ -34,7 +34,7 @@ struct ShortcutSettingsView: View {
                         Spacer()
                         SpiceKeyField(keyCombination: Binding<KeyCombination?>(
                             get: { shiftPattern.keyCombination },
-                            asyncSet: { await store.send(.onUpdateShortcut(shiftPattern, $0)) }
+                            asyncSet: { await store.send(.shortcutChanged(shiftPattern, $0)) }
                         ))
                         .frame(width: 100)
                     }
@@ -63,11 +63,11 @@ struct ShortcutSettingsView: View {
         }
         .fixedSize()
         .task {
-            await store.send(.task(String(describing: Self.self)))
+            await store.send(.viewAppeared(String(describing: Self.self)))
         }
         .onDisappear {
             Task {
-                await store.send(.onDisappear)
+                await store.send(.viewDisappeared)
             }
         }
     }

@@ -1,6 +1,5 @@
 import AppKit
 import DataSource
-import os
 import Testing
 
 @testable import Model

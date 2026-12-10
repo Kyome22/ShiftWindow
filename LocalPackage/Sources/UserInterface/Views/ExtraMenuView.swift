@@ -49,9 +49,7 @@ struct ExtraMenuView: View {
             Divider()
             Toggle(isOn: Binding<Bool>(
                 get: { store.hideIcons },
-                set: { newValue in
-                    Task { await store.send(.hideDesktopIconsButtonTapped(newValue)) }
-                }
+                asyncSet: { await store.send(.hideDesktopIconsToggleSwitched($0)) }
             )) {
                 Text("hideDesktopIcons", bundle: .module)
             }
@@ -87,7 +85,14 @@ struct ExtraMenuView: View {
             }
         }
         .task {
-            await store.send(.task(String(describing: Self.self)))
+            await store.send(.viewAppeared(String(describing: Self.self)))
+        }
+        // This will not be called within the MenuBarExtra lifecycle,
+        // but I am including it here for the sake of formality.
+        .onDisappear {
+            Task {
+                await store.send(.viewDisappeared)
+            }
         }
     }
 }

@@ -1,5 +1,5 @@
+import AllocatedUnfairLock
 import Foundation
-import os
 import Testing
 
 @testable import DataSource
@@ -7,16 +7,40 @@ import Testing
 
 struct ShortcutSettingsTests {
     @MainActor @Test
-    func send_onUpdateShortcut_ショートカットが入力された_ショートカットが設定される() async {
-        let appState = OSAllocatedUnfairLock(initialState: {
-            var shiftPattern = ShiftPattern(shiftType: .topHalf)
-            shiftPattern.spiceKeyData = .init(ShiftType.topHalf.id, .init(.a, .cmd))
-            let state = AppState()
-            state.shiftPatternsSubject.send([shiftPattern])
-            return state
-        }())
-        let registerCount = OSAllocatedUnfairLock(initialState: 0)
-        let setDataCount = OSAllocatedUnfairLock(initialState: 0)
+    func send_viewAppeared_保持されているShiftPatternが反映される() async {
+        let appState = AllocatedUnfairLock<AppState>(initialState: .init())
+        appState.withLock { $0.shiftPatterns.send([ShiftPattern(shiftType: .topHalf)]) }
+        let sut = ShortcutSettings(
+            .testDependencies(appStateClient: .testDependency(appState)),
+            shiftPatterns: []
+        )
+        await sut.send(.viewAppeared("Test"))
+        #expect(sut.shiftPatterns.map(\.shiftType) == [.topHalf])
+        await sut.send(.viewDisappeared)
+    }
+
+    @MainActor @Test
+    func send_viewAppeared_ShiftPatternが更新された_更新後のShiftPatternが反映される() async {
+        let appState = AllocatedUnfairLock<AppState>(initialState: .init())
+        let sut = ShortcutSettings(
+            .testDependencies(appStateClient: .testDependency(appState)),
+            shiftPatterns: []
+        )
+        await sut.send(.viewAppeared("Test"))
+        appState.withLock { $0.shiftPatterns.send([ShiftPattern(shiftType: .bottomHalf)]) }
+        await waitUntil { sut.shiftPatterns.map(\.shiftType) == [.bottomHalf] }
+        #expect(sut.shiftPatterns.map(\.shiftType) == [.bottomHalf])
+        await sut.send(.viewDisappeared)
+    }
+
+    @MainActor @Test
+    func send_shortcutChanged_ショートカットが入力された_ショートカットが設定される() async {
+        var shiftPattern = ShiftPattern(shiftType: .topHalf)
+        shiftPattern.spiceKeyData = .init(ShiftType.topHalf.id, .init(.a, .cmd))
+        let appState = AllocatedUnfairLock<AppState>(initialState: .init())
+        appState.withLock { [shiftPattern] in $0.shiftPatterns.send([shiftPattern]) }
+        let registerCount = AllocatedUnfairLock(initialState: 0)
+        let patternsWriteCount = AllocatedUnfairLock(initialState: 0)
         let sut = ShortcutSettings(.testDependencies(
             appStateClient: .testDependency(appState),
             spiceKeyClient: testDependency(of: SpiceKeyClient.self) {
@@ -28,28 +52,25 @@ struct ShortcutSettingsTests {
                     pattern.spiceKeyData = .init(ShiftType.topHalf.id, .init(.a, .cmd))
                     return try! JSONEncoder().encode([pattern])
                 }
-                $0.setData = { value, key in
+                $0.set = { _, key in
                     if key == .patterns {
-                        setDataCount.withLock { $0 += 1 }
+                        patternsWriteCount.withLock { $0 += 1 }
                     }
                 }
             }
         ))
-        await sut.send(.onUpdateShortcut(.init(shiftType: .topHalf), .init(.b, .cmd)))
+        await sut.send(.shortcutChanged(.init(shiftType: .topHalf), .init(.b, .cmd)))
         #expect(registerCount.withLock(\.self) == 1)
-        #expect(setDataCount.withLock(\.self) == 1)
+        #expect(patternsWriteCount.withLock(\.self) == 1)
     }
 
     @MainActor @Test
-    func send_onUpdateShortcut_ショートカット削除ボタンが押された_ショートカットが削除される() async {
-        let appState = OSAllocatedUnfairLock(initialState: {
-            var shiftPattern = ShiftPattern(shiftType: .topHalf)
-            shiftPattern.spiceKeyData = .init(ShiftType.topHalf.id, .init(.a, .cmd))
-            let state = AppState()
-            state.shiftPatternsSubject.send([shiftPattern])
-            return state
-        }())
-        let setDataCount = OSAllocatedUnfairLock(initialState: 0)
+    func send_shortcutChanged_ショートカット削除ボタンが押された_ショートカットが削除される() async {
+        var shiftPattern = ShiftPattern(shiftType: .topHalf)
+        shiftPattern.spiceKeyData = .init(ShiftType.topHalf.id, .init(.a, .cmd))
+        let appState = AllocatedUnfairLock<AppState>(initialState: .init())
+        appState.withLock { [shiftPattern] in $0.shiftPatterns.send([shiftPattern]) }
+        let patternsWriteCount = AllocatedUnfairLock(initialState: 0)
         let sut = ShortcutSettings(.testDependencies(
             appStateClient: .testDependency(appState),
             userDefaultsClient: testDependency(of: UserDefaultsClient.self) {
@@ -58,14 +79,14 @@ struct ShortcutSettingsTests {
                     pattern.spiceKeyData = .init(ShiftType.topHalf.id, .init(.a, .cmd))
                     return try! JSONEncoder().encode([pattern])
                 }
-                $0.setData = { value, key in
+                $0.set = { _, key in
                     if key == .patterns {
-                        setDataCount.withLock { $0 += 1 }
+                        patternsWriteCount.withLock { $0 += 1 }
                     }
                 }
             }
         ))
-        await sut.send(.onUpdateShortcut(.init(shiftType: .topHalf), nil))
-        #expect(setDataCount.withLock(\.self) == 1)
+        await sut.send(.shortcutChanged(.init(shiftType: .topHalf), nil))
+        #expect(patternsWriteCount.withLock(\.self) == 1)
     }
 }

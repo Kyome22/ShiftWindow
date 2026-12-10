@@ -18,8 +18,8 @@
  limitations under the License.
 */
 
-import Foundation
 import DataSource
+import Foundation
 import Observation
 
 @MainActor @Observable public final class GeneralSettings: Composable {
@@ -49,7 +49,7 @@ import Observation
 
     public func reduce(_ action: Action) async {
         switch action {
-        case let .task(screenName):
+        case let .viewAppeared(screenName):
             logService.notice(.screenView(name: screenName))
 
         case .openSystemSettingsButtonTapped:
@@ -71,7 +71,7 @@ import Observation
     }
 
     public enum Action: Sendable {
-        case task(String)
+        case viewAppeared(String)
         case openSystemSettingsButtonTapped
         case launchAtLoginToggleSwitched(Bool)
         case checkForUpdatesToggleSwitched(Bool)

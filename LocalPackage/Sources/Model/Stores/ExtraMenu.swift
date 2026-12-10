@@ -18,8 +18,8 @@
  limitations under the License.
 */
 
-import Foundation
 import DataSource
+import Foundation
 import Observation
 
 @MainActor @Observable public final class ExtraMenu: Composable {
@@ -28,7 +28,6 @@ import Observation
     private let nsAppClient: NSAppClient
     private let logService: LogService
     private let shiftService: ShiftService
-    private let shortcutService: ShortcutService
     private let updateService: UpdateService
 
     @ObservationIgnored private var task: Task<Void, Never>?
@@ -41,7 +40,7 @@ import Observation
     public init(
         _ appDependencies: AppDependencies,
         shiftPatterns: [ShiftPattern] = [],
-        hideIcons: Bool = false,
+        hideIcons: Bool? = nil,
         canChecksForUpdates: Bool = false,
         action: @escaping (Action) async -> Void = { _ in }
     ) {
@@ -50,39 +49,46 @@ import Observation
         self.nsAppClient = appDependencies.nsAppClient
         self.logService = .init(appDependencies)
         self.shiftService = .init(appDependencies)
-        self.shortcutService = .init(appDependencies)
         self.updateService = .init(appDependencies)
         self.shiftPatterns = shiftPatterns
-        self.hideIcons = (try? executeClient.checkIconsVisible()) ?? hideIcons
+        self.hideIcons = hideIcons ?? ((try? executeClient.checkIconsVisible()) ?? false)
         self.canChecksForUpdates = canChecksForUpdates
         self.action = action
     }
 
     public func reduce(_ action: Action) async {
         switch action {
-        case let .task(screenName):
+        case let .viewAppeared(screenName):
             logService.notice(.screenView(name: screenName))
+            if let shiftPatterns = appStateClient.withLock(\.shiftPatterns.latestValue) {
+                self.shiftPatterns = shiftPatterns
+            }
+            task?.cancel()
             task = Task { [weak self, appStateClient, updateService] in
                 await withTaskGroup(of: Void.self) { group in
                     group.addTask { @MainActor @Sendable in
-                        let values = appStateClient.withLock(\.shiftPatternsSubject.values)
-                        for await value in values {
-                            self?.updateShiftPatterns(value)
+                        let stream = appStateClient.withLock(\.shiftPatterns.stream)
+                        for await value in stream {
+                            self?.shiftPatterns = value
                         }
                     }
                     group.addTask { @MainActor @Sendable in
                         let values = updateService.canChecksForUpdates
                         for await value in values {
-                            self?.updateCanChecksForUpdates(value)
+                            self?.canChecksForUpdates = value
                         }
                     }
                 }
             }
 
+        case .viewDisappeared:
+            task?.cancel()
+            task = nil
+
         case let .shiftPatternButtonTapped(shiftType):
             await shiftService.shiftWindow(shiftType: shiftType)
 
-        case let .hideDesktopIconsButtonTapped(isOn):
+        case let .hideDesktopIconsToggleSwitched(isOn):
             do {
                 try executeClient.toggleIconsVisible(isOn)
                 hideIcons = isOn
@@ -105,18 +111,11 @@ import Observation
         }
     }
 
-    private func updateShiftPatterns(_ shiftPatterns: [ShiftPattern]) {
-        self.shiftPatterns = shiftPatterns
-    }
-
-    private func updateCanChecksForUpdates(_ canChecksForUpdates: Bool) {
-        self.canChecksForUpdates = canChecksForUpdates
-    }
-
     public enum Action: Sendable {
-        case task(String)
+        case viewAppeared(String)
+        case viewDisappeared
         case shiftPatternButtonTapped(ShiftType)
-        case hideDesktopIconsButtonTapped(Bool)
+        case hideDesktopIconsToggleSwitched(Bool)
         case checkForUpdatesButtonTapped
         case settingsButtonTapped
         case aboutButtonTapped
