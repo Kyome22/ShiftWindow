@@ -30,31 +30,26 @@ public struct UserDefaultsRepository: Sendable {
         }
         nonmutating set {
             let data = try? JSONEncoder().encode(newValue)
-            userDefaultsClient.setData(data, .patterns)
+            userDefaultsClient.set(data, .patterns)
         }
     }
 
     public var showShortcutPanel: Bool {
         get { userDefaultsClient.bool(.showShortcutPanel) }
-        nonmutating set { userDefaultsClient.setBool(newValue, .showShortcutPanel) }
+        nonmutating set { userDefaultsClient.set(newValue, .showShortcutPanel) }
     }
 
     public init(_ userDefaultsClient: UserDefaultsClient) {
         self.userDefaultsClient = userDefaultsClient
-
-        #if DEBUG
         if ProcessInfo.needsResetUserDefaults {
             userDefaultsClient.removePersistentDomain(Bundle.main.bundleIdentifier!)
         }
-        #endif
-
         if shiftPatterns.isEmpty {
             shiftPatterns = ShiftPattern.defaults
         }
-
-        #if DEBUG
-        showAllData()
-        #endif
+        if ProcessInfo.needsShowAllData {
+            showAllData()
+        }
     }
 
     private func showAllData() {
