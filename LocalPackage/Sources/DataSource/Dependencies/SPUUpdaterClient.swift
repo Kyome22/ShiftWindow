@@ -22,17 +22,19 @@ import Combine
 @preconcurrency import Sparkle
 
 public struct SPUUpdaterClient: DependencyClient {
-    var automaticallyChecksForUpdates: @Sendable () -> Bool
-    var setAutomaticallyChecksForUpdates: @Sendable (Bool) -> Void
-    public var canCheckForUpdatesPublisher: @Sendable () -> AnyPublisher<Bool, Never>
-    public var checkForUpdates: @Sendable () -> Void
+    var automaticallyChecksForUpdates: @MainActor @Sendable () -> Bool
+    var setAutomaticallyChecksForUpdates: @MainActor @Sendable (Bool) -> Void
+    public var canCheckForUpdatesPublisher: @MainActor @Sendable () -> AnyPublisher<Bool, Never>
+    public var checkForUpdates: @MainActor @Sendable () -> Void
 
     public static let liveValue: Self = {
-        let updaterController = SPUStandardUpdaterController(
-            startingUpdater: true,
-            updaterDelegate: nil,
-            userDriverDelegate: nil
-        )
+        let updaterController = MainActor.assumeIsolated {
+            SPUStandardUpdaterController(
+                startingUpdater: true,
+                updaterDelegate: nil,
+                userDriverDelegate: nil
+            )
+        }
         return Self(
             automaticallyChecksForUpdates: {
                 updaterController.updater.automaticallyChecksForUpdates

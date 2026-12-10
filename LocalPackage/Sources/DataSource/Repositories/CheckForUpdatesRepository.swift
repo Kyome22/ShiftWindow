@@ -21,6 +21,7 @@
 public struct CheckForUpdatesRepository: Sendable {
     private var spuUpdaterClient: SPUUpdaterClient
 
+    @MainActor
     public var isEnabled: Bool {
         spuUpdaterClient.automaticallyChecksForUpdates()
     }
@@ -29,6 +30,7 @@ public struct CheckForUpdatesRepository: Sendable {
         self.spuUpdaterClient = spuUpdaterClient
     }
 
+    @MainActor
     public func switchStatus(_ isEnabled: Bool) {
         spuUpdaterClient.setAutomaticallyChecksForUpdates(isEnabled)
     }

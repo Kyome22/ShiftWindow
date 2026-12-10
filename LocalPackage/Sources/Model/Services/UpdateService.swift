@@ -24,6 +24,7 @@ import DataSource
 struct UpdateService {
     private let spuUpdaterClient: SPUUpdaterClient
 
+    @MainActor
     var canChecksForUpdates: AsyncPublisher<AnyPublisher<Bool, Never>> {
         spuUpdaterClient.canCheckForUpdatesPublisher().values
     }
@@ -32,6 +33,7 @@ struct UpdateService {
         self.spuUpdaterClient = appDependencies.spuUpdaterClient
     }
 
+    @MainActor
     func checkForUpdates() {
         spuUpdaterClient.checkForUpdates()
     }
