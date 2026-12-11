@@ -3,6 +3,14 @@
     <channel>
         <title>ShiftWindow</title>
         <item>
+            <title>3.5</title>
+            <pubDate>Fri, 11 Dec 2026 23:03:47 +0900</pubDate>
+            <sparkle:version>3.5.0</sparkle:version>
+            <sparkle:shortVersionString>3.5</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/Kyome22/ShiftWindow/releases/download/3.5.0/Installer.dmg" length="3273364" type="application/octet-stream" sparkle:edSignature="CDaA2m4cL7LrlivexTU2M2Vo/6U8neKp9QNMefGYPisCP5Sm1SN+FbI2njLZIKMRRL1s1L09KXycHY5bO+ZUBg=="/>
+        </item>
+        <item>
             <title>3.4</title>
             <pubDate>Fri, 18 Jul 2025 02:40:52 +0900</pubDate>
             <sparkle:version>3.4.0</sparkle:version>
