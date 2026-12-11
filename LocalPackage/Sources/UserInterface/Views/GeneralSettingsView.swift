@@ -48,16 +48,18 @@ struct GeneralSettingsView: View {
                 Text("update", bundle: .module)
             }
             Section {
-                Text("permissionExplain", bundle: .module)
-                    .foregroundStyle(.secondary)
-                HStack {
-                    Spacer()
-                    Button {
-                        Task {
-                            await store.send(.openSystemSettingsButtonTapped)
+                VStack {
+                    Text("permissionExplain", bundle: .module)
+                        .foregroundStyle(.secondary)
+                    HStack {
+                        Spacer()
+                        Button {
+                            Task {
+                                await store.send(.openSystemSettingsButtonTapped)
+                            }
+                        } label: {
+                            Text("openSystemSettings", bundle: .module)
                         }
-                    } label: {
-                        Text("openSystemSettings", bundle: .module)
                     }
                 }
             } header: {

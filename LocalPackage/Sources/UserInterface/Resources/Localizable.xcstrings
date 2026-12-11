@@ -150,13 +150,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ShiftWindow requires permission to control parts of your computer via the so called Accessibility API. To use this app, the permission must be granted in System Settings -> Privacy & Security -> Accessibility."
+            "value" : "ShiftWindow requires user permission to use accessibility APIs in order to control your computer."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ShiftWindowは、コンピュータを制御する目的でアクセシビリティAPIを使用するため許可を必要とします。このアプリを使用するには、システム設定 -> プライバシーとセキュリティ -> アクセシビリティにて権限を付与する必要があります。"
+            "value" : "ShiftWindowはコンピュータを制御する目的でアクセシビリティAPIを使用するためユーザーの許可が必要です。"
           }
         }
       }

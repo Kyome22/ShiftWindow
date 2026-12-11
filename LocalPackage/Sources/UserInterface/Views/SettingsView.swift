@@ -47,7 +47,7 @@ struct SettingsView: View {
                 }
                 .tag(SettingsTab.shortcuts)
         }
-        .frame(width: 450)
+        .frame(width: 350)
         .frame(maxHeight: 600)
         .fixedSize()
         .accessibilityIdentifier("settings")
