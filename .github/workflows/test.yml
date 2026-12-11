@@ -8,24 +8,33 @@ on:
     paths-ignore:
       - "**.md"
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   unit-test:
     name: Unit Test
-    runs-on: macos-15
+    runs-on: xcode-27
+    timeout-minutes: 30
     env:
-      DEVELOPER_DIR: "/Applications/Xcode_16.4.app/Contents/Developer"
+      DEVELOPER_DIR: "/Applications/Xcode_27.2.0.app/Contents/Developer"
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v7
 
-      - name: Show Xcode version
+      - name: Show Xcode Version
         run: xcodebuild -version
 
-      - name: Run Test
+      - name: Run Unit Tests
+        shell: bash
         working-directory: LocalPackage
         run: |
           xcodebuild test \
             -scheme LocalPackage-Package \
             -destination "platform=macOS,arch=arm64" \
-            -resultBundlePath TestResults |\
-            xcbeautify && exit ${PIPESTATUS[0]}
+            -skipPackagePluginValidation \
+            -derivedDataPath DerivedData \
+            -resultBundlePath TestResults |
+            xcbeautify
