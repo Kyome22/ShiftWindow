@@ -51,6 +51,7 @@ import Observation
         switch action {
         case let .viewAppeared(screenName):
             logService.notice(.screenView(name: screenName))
+            launchAtLogin = launchAtLoginRepository.isEnabled
 
         case .openSystemSettingsButtonTapped:
             let path = "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
