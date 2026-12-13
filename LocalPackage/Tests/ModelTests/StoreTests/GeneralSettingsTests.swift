@@ -8,6 +8,21 @@ import Testing
 
 struct GeneralSettingsTests {
     @MainActor @Test
+    func send_viewAppeared_reloads_launch_at_login_changed_while_hidden() async {
+        let isEnabled = AllocatedUnfairLock(initialState: true)
+        let sut = GeneralSettings(.testDependencies(
+            smAppServiceClient: testDependency(of: SMAppServiceClient.self) {
+                $0.status = { isEnabled.withLock(\.self) ? .enabled : .notRegistered }
+            }
+        ))
+        await sut.send(.viewAppeared("GeneralSettingsTests"))
+        #expect(sut.launchAtLogin)
+        isEnabled.withLock { $0 = false }
+        await sut.send(.viewAppeared("GeneralSettingsTests"))
+        #expect(!sut.launchAtLogin)
+    }
+
+    @MainActor @Test
     func send_launchAtLoginToggleSwitched_registration_succeeds_enables_launch_at_login() async {
         let currentStatus = AllocatedUnfairLock(initialState: SMAppService.Status.notRegistered)
         let sut = GeneralSettings(.testDependencies(
