@@ -28,7 +28,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/apple/swift-async-algorithms.git", exact: "1.1.7"),
-        .package(url: "https://github.com/apple/swift-log.git", exact: "1.17.2"),
+        .package(url: "https://github.com/apple/swift-log.git", exact: "1.18.0"),
         .package(url: "https://github.com/Kyome22/AllocatedUnfairLock.git", exact: "1.0.0"),
         .package(url: "https://github.com/Kyome22/SceneMessenger.git", exact: "4.0.0"),
         .package(url: "https://github.com/Kyome22/SpiceKey.git", exact: "6.0.1"),
