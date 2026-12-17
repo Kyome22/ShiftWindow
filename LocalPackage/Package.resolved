@@ -1,5 +1,5 @@
 {
-  "originHash" : "0c2de51b1b6d8f09cb04dca73f50f65a7096d8dd80d60f3ae24427676ba918fd",
+  "originHash" : "b72a68e23b71d62feee92a9eaa6d5f60b2d6b57fe0c3321ad7f347ffc068514d",
   "pins" : [
     {
       "identity" : "allocatedunfairlock",
@@ -33,8 +33,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Kyome22/SpiceKey.git",
       "state" : {
-        "revision" : "2f4afcbb5dc44ed07097dc4a58898ea2f911d529",
-        "version" : "6.0.1"
+        "revision" : "9a8f5b43954a9009f0e729d5bd3ab2b602d55ad8",
+        "version" : "6.0.2"
       }
     },
     {
