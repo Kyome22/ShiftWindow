@@ -1,5 +1,5 @@
 {
-  "originHash" : "e3602edad9aa12e744d1f4fae2b2b6f75b0b2a4114a711b6d3724e73ac8ce5a7",
+  "originHash" : "2380ce8066977e96dec1b3cd0136b21bd235760e4ec08ada94670c6a350b361b",
   "pins" : [
     {
       "identity" : "allocatedunfairlock",
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Kyome22/SceneMessenger.git",
       "state" : {
-        "revision" : "58c2ccea6769a14c8d21166f71a3fbe02a19690c",
-        "version" : "4.0.1"
+        "revision" : "e1bae361b8af019d6e2149beaba7b2a2d0429408",
+        "version" : "4.1.0"
       }
     },
     {

@@ -30,7 +30,7 @@ let package = Package(
         .package(url: "https://github.com/apple/swift-async-algorithms.git", exact: "1.1.7"),
         .package(url: "https://github.com/apple/swift-log.git", exact: "1.18.0"),
         .package(url: "https://github.com/Kyome22/AllocatedUnfairLock.git", exact: "1.0.0"),
-        .package(url: "https://github.com/Kyome22/SceneMessenger.git", exact: "4.0.1"),
+        .package(url: "https://github.com/Kyome22/SceneMessenger.git", exact: "4.1.0"),
         .package(url: "https://github.com/Kyome22/SpiceKey.git", exact: "6.1.1"),
         .package(url: "https://github.com/sparkle-project/Sparkle.git", exact: "2.11.0"),
     ],
